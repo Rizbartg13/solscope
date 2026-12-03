@@ -2,7 +2,7 @@
 
 Solana DEX risk screener and append-only decision log for the Long Tail Hackathon, Trading & Financial Markets track. SolScope screens Raydium, Orca and Meteora pools using CoinGecko Onchain data; it does not promise or claim trading profits.
 
-> **Status:** Source is implemented in this folder. A live public deployment still needs the user's CoinGecko key, a Supabase project, and Vercel deployment. The checked-in images below are illustrative UI previews, not captured browser screenshots; replace them with 2–4 real screenshots/GIFs before final submission.
+> **Status:** Live at https://solscope-puce.vercel.app (Vercel, Next.js 15.5.7). The screenshots below are real browser captures from the live deployment (3 Dec 2026), showing live CoinGecko data and the append-only decision log.
 
 ## Features
 
@@ -64,11 +64,11 @@ The live JSONL export is available at `/decisions.jsonl`. For the source checkou
 
 ## Images
 
-These two locally drawn UI previews illustrate the intended screen layout. They are not evidence of a live data run; capture actual browser screenshots/GIFs after deployment and replace them before submitting.
+Real browser screenshots captured from the live deployment on 3 Dec 2026 (20 pools screened, 13 risk flags, decision log with 120 entries at capture time).
 
-![Illustrative SolScope pool watchboard](docs/screenshots/pool-watchboard.svg)
+![SolScope pool watchboard](docs/screenshots/pool-watchboard.png)
 
-![Illustrative SolScope append-only decision log](docs/screenshots/decision-log.svg)
+![SolScope append-only decision log](docs/screenshots/decision-log.png)
 
 ## Demo video
 

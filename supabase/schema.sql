@@ -20,3 +20,6 @@ alter table public.decisions enable row level security;
 
 -- Reads and writes go through the Next.js server using the service-role key.
 -- No public table policy is granted; the key is never sent to the browser.
+-- The service-role key needs explicit table privileges: without this GRANT,
+-- inserts fail with 42501 "permission denied for table decisions".
+grant select, insert, update, delete on public.decisions to service_role;

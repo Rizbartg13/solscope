@@ -1,17 +1,16 @@
-# SolScope demo script — target 2:45
+# SolScope demo v4 — target 2:45
 
-Record a single continuous desktop/browser capture. Keep the total runtime under 3:00. Use a configured demo instance with live CoinGecko data, Supabase logging, and a Phantom or Solflare wallet available before recording.
+Record one continuous capture from the existing production deployment: https://solscope-puce.vercel.app. Use the live build after Brief 029 is deployed. Show only data and outcomes visible in the app; if validation n is zero or below five, keep that visible and do not imply predictive proof.
 
 | Time | Screen / action | Narration |
 |---|---|---|
-| 0:00–0:15 | SolScope landing, show Solana badge and CoinGecko attribution. | “SolScope is a Solana DEX risk screener for Raydium, Orca and Meteora. It is built to show the inputs and risks behind a screening decision—not to promise returns.” |
-| 0:15–0:35 | Click Phantom or Solflare connect; show shortened wallet address. | “The wallet connection only reads my public address. My watchlist is stored locally for this wallet; no signature or transaction is requested.” |
-| 0:35–1:00 | Run screen; show pool prices, liquidity, 24-hour volume and change. | “These pool metrics and hourly candles come from CoinGecko's Solana Onchain API. The API key stays server-side. The page labels the DEX and shows the latest screen time.” |
-| 1:00–1:30 | Point at a pool's Donchian state, setup score, ATR and risk-size cells; open formula note. | “The engine compares price with the prior 20 hourly highs and lows, calculates a 14-true-range simple-average ATR, and sizes a position with a two-ATR stop, capped at account equity so no leverage is assumed. The setup score is explicitly 65 percent Donchian position and 35 percent ATR risk—not a generic unexplained rating.” |
-| 1:30–1:48 | Explain fee/impact estimate and flag/watch reason. | “Fee uses CoinGecko's pool fee when available; otherwise the row discloses a 30-basis-point fallback. Price impact is a constant-product estimate from CoinGecko reserves, not a live swap quote. The decision text shows the actual threshold and numbers.” |
-| 1:48–2:03 | Add a pool to the wallet watchlist and show it saved. | “I can save a pool to my wallet-specific local watchlist. This is a personal convenience, separate from the public audit trail.” |
-| 2:03–2:28 | Open Decision log; show timestamp, reason, metrics; download `decisions.jsonl`. | “Every screen is persisted before it is shown. The public log includes the timestamp, decision, reason and underlying metrics. The JSONL download is generated from the same append-only Supabase records.” |
-| 2:28–2:40 | Open an event's outcome form, record `dead` or `rug` with a short evidence note; show new event. | “If a pool later dies or is confirmed as a rug, I append an outcome event. Earlier decisions remain visible, so the record does not silently discard failed pools.” |
-| 2:40–2:45 | End on the log and attribution. | “SolScope: measure the setup, show the risk, keep the record. Powered by CoinGecko API.” |
+| 0:00–0:15 | Landing, Solana badge and build-window disclosure. | “SolScope is a Solana DEX risk screener and audit log. It reports its evidence and limits instead of promising returns.” |
+| 0:15–0:38 | Show remaining runs; click Run screen and point out the pool source, screen timestamp and origin. | “Manual runs are logged as manual. A daily scheduled run also expands the candidate universe through CoinGecko's Solana megafilter; it is labeled scheduled, never organic.” |
+| 0:38–1:00 | Point to Score v1, WATCH, FLAG · MODEL and FLAG · RULE. | “Score v1 is frozen at 65 percent Donchian and 35 percent ATR. Rule exclusions such as low liquidity or short candle history are separated from model risk flags. The score has not been calibrated.” |
+| 1:00–1:22 | Show rough slippage copy; open one pool's Jupiter quote preview and compare the three sizes. | “The reserve-based constant-product number is a rough illustration, not appropriate for CLMM or DLMM liquidity and not used for sizing. Jupiter provides a separate read-only route quote; no swap is built or signed.” |
+| 1:22–1:55 | Open Decision log; show total rows, unique pools, validated and unresolved counts, then one event's source and outcome fields. | “Each decision keeps its original inputs and score. After 24 hours, actual CoinGecko hourly prices and a timely reserve snapshot are added. Missing data stays unresolved; the app does not guess.” |
+| 1:55–2:20 | Show validation panel: FLAG · MODEL, SKIP, WATCH and eligible baseline. Point to n for each metric. | “The panel compares only the same eligible universe and reduces repeated screens to unique pools. Small n is explicit; current results are an initial evaluation, not proof that the score predicts returns.” |
+| 2:20–2:40 | Show 50/50, 65/35 and 80/20 initial evaluation and the log export. | “The alternative weights use stored Donchian and ATR components. Score v1 remains unchanged, and these measurements are descriptive rather than calibrated.” |
+| 2:40–2:45 | End on the audit log and attribution. | “SolScope: measure the setup, show the risk, keep the record.” |
 
-**Before recording:** replace the example outcome note with a verified pool outcome; never claim a rug without evidence. If the app has fewer than 20 target-DEX pools in the current CoinGecko pages, mention the on-screen coverage note rather than implying all 20 are Raydium/Orca/Meteora.
+**Recording check:** never call an unresolved row validated; show the unique-pool n beside every median; do not describe prize totals as cash; and say “last data” when the rate-limit fallback appears. The exact build-window disclosure is “Built 1–15 Dec 2026 for the Long Tail hackathon.”

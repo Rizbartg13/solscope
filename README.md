@@ -1,22 +1,51 @@
 # SolScope
 
-Solana DEX risk screener and append-only decision log for the Long Tail Hackathon, Trading & Financial Markets track. SolScope screens Raydium, Orca and Meteora pools using CoinGecko Onchain data; it does not promise or claim trading profits.
+Solana DEX risk screener and append-only decision history for the Long Tail Hackathon, Trading & Financial Markets track. SolScope screens Raydium, Orca and Meteora pools using CoinGecko Onchain data; it does not promise or claim trading profits.
 
-> **Status:** Live at https://solscope-puce.vercel.app (Vercel, Next.js 15.5.7). The screenshots below are real browser captures from the live deployment (3 Dec 2026), showing live CoinGecko data and the append-only decision log.
+> **Live app:** https://solscope-puce.vercel.app. The existing public repository and Vercel project remain the deployment source; this work revises that app rather than creating a replacement.
+
+**Built 1–15 Dec 2026 for the Long Tail hackathon.**
 
 ## Features
 
-- Solana pool price, liquidity, 24-hour volume and price change from CoinGecko Onchain API.
-- Hourly OHLCV-based 20-bar Donchian channel, 14-period simple-average true range (ATR), and a transparent setup score: `65% × Donchian position + 35% × ATR risk score` where `ATR risk score = clamp(100 − 10 × ATR%, 0, 100)`.
-- ATR risk sizing: user-defined equity and risk percentage, a 2×ATR stop, dollar risk and suggested position size capped at account equity (no leverage assumed).
-- Per-pool fee estimate and reserve-based slippage estimate, with the fallback fee assumption clearly identified.
-- Append-only decisions with timestamp, reason and metrics in Supabase; public `/decisions.jsonl` export and local snapshot file.
-- Manual pool outcome events (`active`, `dead`, `rug`, `recovered`) so a pool's prior screening history is not removed. SolScope does not infer a rug solely from a pool disappearing from a ranked feed.
-- Phantom and Solflare connect for a wallet-specific local watchlist. The app only reads the public wallet address; it does not request a signature or submit a transaction.
+- CoinGecko Solana pool prices, reserve liquidity, 24-hour volume and hourly OHLCV.
+- Frozen **Score v1**: `65% × Donchian position + 35% × ATR risk score`; 20-hour Donchian channel and 14-period simple-average true range (ATR). The weights are not calibrated or proven predictive.
+- ATR-based risk illustration using a 2×ATR stop; position notional is capped at entered account equity.
+- Clear separation between `FLAG · RULE` exclusions (liquidity below $250,000 or insufficient candle history) and `FLAG · MODEL` signals (Donchian/ATR risk conditions). `SKIP` and `WATCH` are separate categories.
+- Append-only screening history with origin (`manual`, `scheduled`, or `demo`), original inputs and score. The one-time schema migration labels legacy rows `manual`; they are not described as organic.
+- Automated 24-hour audit fields on original screening rows, derived from real CoinGecko hourly OHLCV and reserve snapshots. Missing data, delisted pools or unavailable historic liquidity are explicitly `unresolved`; no outcomes are synthesized.
+- Validation panel comparing only eligible `FLAG · MODEL`, `SKIP`, and `WATCH` rows against the same eligible-pool baseline. Medians collapse repeated rows to one value per pool and show unique-pool n.
+- Initial score-weight comparison for 50/50, frozen 65/35, and 80/20 using stored Donchian/ATR components and validated outcomes. This is descriptive initial evaluation, not predictive proof or calibration.
+- Read-only Jupiter quote preview for one selected pool at $100, $250 and $500 spot-notional sizes, alongside SolScope's rough reserve-model illustration. It does not build or submit swaps.
+- Phantom/Solflare public-address connection and a local, wallet-specific watchlist. No wallet signature or transaction is requested.
 
-## Setup
+## Decision and outcome audit
 
-Requirements: Node.js 22 or newer, a CoinGecko Pro API key with Onchain API access, and a free Supabase project.
+Every successful manual or scheduled screen appends one decision row per pool to `public.decisions`. Each row keeps its original decision, reason, score and input metrics. The schema migration adds an origin and converts the prior text outcome field to JSONB without rewriting old scores. Automated outcomes fill only the initially empty outcome fields; retries use a conditional update (`outcome IS NULL`) so a row cannot be processed twice. Manual evidence remains a separate appended event.
+
+Once a decision is at least 24 hours old, the scheduled audit reads CoinGecko hourly OHLCV for its historical window. Return is the close-to-close change between the nearest completed hourly observations; max drawdown is the worst hourly low relative to the starting close. The liquidity delta compares the recorded starting `reserve_in_usd` with a CoinGecko endpoint snapshot aligned within 90 minutes of the 24-hour endpoint. That hourly-resolution/timing rule is stored with the structured outcome. If either price coverage or the aligned liquidity snapshot is unavailable, the row is `unresolved`, includes any actually observed partial measures, and explains what is missing. Missing values are never estimated.
+
+The validation panel includes only fully validated rows from the eligible universe: liquidity at least $250,000, at least 21 hourly candles, and a positive recorded price. It reports median return, drawdown and liquidity change for model flags, skips and watches, plus the eligible-universe baseline. Repeated screenings of one pool are first reduced to a per-pool median; n is unique pools, not rows. Rule/exclusion flags and incomplete outcomes do not enter the comparison. For n below five, every median remains paired with its n. Current samples are small (the prior audit found only about 26 unique pools and a single WATCH pool), so the panel is explicitly an initial evaluation, not calibration, a claim of predictive skill, or proof that a flag works.
+
+The public JSONL export is available at `/decisions.jsonl`; `npm run export:decisions` refreshes the local snapshot. The application log shows up to 500 newest decision rows while its counts and validation summaries use the full stored history.
+
+## Market universe and scheduled runs
+
+Manual screens use the CoinGecko Onchain pool feed. Daily scheduled screens use the Onchain **megafilter** endpoint with Solana, minimum reserve/volume filters, five result pages and a rotating sort (volume, trending, transaction count, or newest pools). Up to 30 pools are analyzed per run, preferring Raydium/Orca/Meteora and using other Solana pools only as labeled fill. Rotating discovery expands the candidate universe; it does not guarantee a new pool on every day.
+
+Vercel Hobby permits daily cron frequency, so `vercel.json` schedules one run at 00:05 UTC. The job first settles matured outcomes, then writes a new `scheduled` screen. Set `CRON_SECRET` as a server environment variable in the existing Vercel project's Settings → Environment Variables; the cron route rejects calls without its bearer secret. CoinGecko and Supabase credentials stay server-side in Vercel, never in the repository. Apply the updated `supabase/schema.sql` to the existing Supabase project before the deployment uses the new audit fields.
+
+The `/api/screen` limit remains **3 POST requests per 10 minutes**. The UI shows the remaining allowance and the server's `Retry-After`; a 429 returns the last recorded screen from the log with its original timestamp and an explicit “last data / not fresh” label plus countdown. The existing in-memory limiter is best-effort across serverless instances, so its displayed count is not a globally coordinated quota.
+
+## Honest execution-cost comparison
+
+The existing 50/50 constant-product reserve calculation is a **rough estimate / ilustrasi kasar** only. It is not appropriate for Orca Whirlpool or Meteora DLMM concentrated/discrete liquidity, is not used to determine position sizing, and must not be treated as a primary decision input. The Jupiter preview is a read-only router quote versus CoinGecko spot notional; quote-vs-estimate is not a calibration against realized execution. There is no swap execution, staged selling, or stress replay.
+
+Example observed during implementation: for the Raydium CLMM SOL/USDC pool `3ucNos4NbumPLZNWztqGHNFFgkHeRMBQAVemeeomsUxv`, CoinGecko reported SOL at $63.9344507 and reserve liquidity of $5,101,271.58. A live Jupiter quote for 1.403 SOL returned 89.428146 USDC. That input's CoinGecko spot notional is about $89.70, so the router output was about 0.30% below spot notional; SolScope's 50/50 formula at that notional estimates about 0.0035% impact (0.35 bps). This is one observed quote comparison only, not realized slippage evidence or a model validation.
+
+## Setup and environment
+
+Requirements: Node.js 22+, a CoinGecko API key with Solana Onchain/megafilter access, and a Supabase project.
 
 1. Install dependencies and prepare local environment:
 
@@ -25,59 +54,35 @@ Requirements: Node.js 22 or newer, a CoinGecko Pro API key with Onchain API acce
    cp .env.example .env.local
    ```
 
-2. Create a Supabase project. In its SQL Editor, run [`supabase/schema.sql`](supabase/schema.sql). Copy the Project URL and service-role key from the project's API settings into `.env.local` as `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. The service-role key is server-only; never expose it as a `NEXT_PUBLIC_*` variable or commit it.
-3. Put the CoinGecko key in `.env.local` as `COINGECKO_API_KEY`. Never put a real key in `.env.example`, source code, screenshots, or git.
-4. Start the app:
+2. In the existing Supabase project's SQL Editor, run [`supabase/schema.sql`](supabase/schema.sql). It is safe to rerun: it adds the new origin/outcome schema and preserves all old decisions and scores.
+3. Set `COINGECKO_API_KEY`, `SUPABASE_URL`, and `SUPABASE_SERVICE_ROLE_KEY` as server-side environment variables. The service-role key must never use a `NEXT_PUBLIC_` prefix or be committed.
+4. For local scheduled-route calls, set a private `CRON_SECRET`. For production, set the same secret only in the existing Vercel project's environment settings and redeploy. Never put secret values in `.env.example`, source code, screenshots or git.
+5. Run `npm run dev`. A successful manual screen writes the decision rows before showing results.
+6. `npm run export:decisions` saves a local JSONL snapshot. The tracked snapshot is historical and is not the live database.
 
-   ```sh
-   npm run dev
-   ```
+## Awards and build window
 
-   Open `http://localhost:3000`. A successful screen fetch writes its decision events to Supabase before displaying the result. The market screen requires both the CoinGecko key and Supabase configuration.
-5. To save a local JSONL snapshot of the full Supabase log, run `npm run export:decisions`. The public endpoint `/decisions.jsonl` streams the current database log as newline-delimited JSON; the tracked `decisions.jsonl` starts empty and can be refreshed with the export command.
+The listed Long Tail hackathon prizes are total prize values, not cash totals:
 
-## How CoinGecko API is used
+- 1st: $3,000 USDC + a one-year CoinGecko API Lite plan worth $5,988 (total prize value $8,988).
+- 2nd: $2,000 USDC + the same one-year Lite plan worth $5,988 (total prize value $7,988).
+- 3rd: $1,250 USDC + the same one-year Lite plan worth $5,988 (total prize value $7,238).
+- 4th and 5th: CoinGecko Analyst plan worth $1,548 each; no USDC.
 
-All pool market figures and OHLCV are fetched server-side from `https://pro-api.coingecko.com/api/v3`. Requests use the `x-cg-pro-api-key` header; the key is never returned to the browser.
+Built 1–15 Dec 2026 for the Long Tail hackathon.
 
-- `GET /onchain/networks/solana/pools?include=base_token,quote_token,dex&sort=h24_volume_usd_desc&page=N` supplies pool identity, token/DEX metadata, base-token USD price, `reserve_in_usd` liquidity, `volume_usd.h24`, and `price_change_percentage.h24`. The app scans ranked pages, prefers Raydium/Orca/Meteora, and fills any remaining rows with other Solana pools if the feed does not provide 20 target-DEX pools.
-- `GET /onchain/networks/solana/pools/{pool_address}/ohlcv/hour?aggregate=1&limit=30&currency=usd&token=base&include_empty_intervals=true` supplies `[timestamp, open, high, low, close, volume]` candles used by the Donchian and ATR calculations.
-- Missing candles are reported as insufficient history. SolScope does not synthesize prices or scores to fill gaps.
-- When the pool payload reports `pool_fee_percentage`, that value is used. If absent, a fee tier is parsed from the CoinGecko pool name; if neither is available, the model uses a disclosed 30 bps fallback. Slippage is an estimate based on `reserve_in_usd` and a 50/50 constant-product reserve assumption, not a live router quote or transaction simulation.
+## Images and demo
 
-## How Solana is used
-
-The market universe is CoinGecko's Solana onchain pool feed, scoped first to Raydium, Orca and Meteora. Phantom or Solflare connects to expose the wallet's public address. A per-wallet watchlist is stored locally in that browser/device; no wallet signature, transaction, or new Solana program is required. Wallet watchlists are personal and are not part of the public decision log.
-
-## Decision and outcome audit
-
-Each successful screen persists one event per pool to the `public.decisions` table, including UTC timestamp, decision (`watch`, `skip`, or `flag`), human-readable reason and the numerical inputs used by the engine. Events are append-only. Marking an old pool `dead` or `rug` writes a separate outcome event and leaves every earlier screening event intact. Outcome labels are user-entered evidence, not an automated rug diagnosis.
-
-The live JSONL export is available at `/decisions.jsonl`. For the source checkout, `npm run export:decisions` writes a snapshot to `decisions.jsonl`; the web server's filesystem is not treated as durable storage.
-
-## Deploy to Vercel (free tier)
-
-1. Create a public GitHub repository named `solscope` under `Rizbartg13`, with the contents of this folder at the repository root. This FreeMilk workspace already has a different `origin`, so the repository could not be created here; see [`REPORT.md`](REPORT.md) for the handoff.
-2. Import that GitHub repository into Vercel. Use the free Hobby plan and the Next.js preset.
-3. Add `COINGECKO_API_KEY`, `SUPABASE_URL`, and `SUPABASE_SERVICE_ROLE_KEY` as server environment variables in Vercel Project Settings. Do not use `NEXT_PUBLIC_` prefixes. Redeploy after setting them.
-4. Run the Supabase schema once and confirm the public site can screen pools and export `/decisions.jsonl`.
-
-## Images
-
-Real browser screenshots captured from the live deployment on 3 Dec 2026 (20 pools screened, 13 risk flags, decision log with 120 entries at capture time).
+The screenshots below are historical interface captures from 3 Dec 2026, before the outcome audit panel and daily run changes; they are not evidence of current validated outcomes.
 
 ![SolScope pool watchboard](docs/screenshots/pool-watchboard.png)
 
 ![SolScope append-only decision log](docs/screenshots/decision-log.png)
 
-## Demo video
+See [`DEMO-SCRIPT.md`](DEMO-SCRIPT.md) for the v4 recording script. Do not narrate unavailable outcomes as validated; show the n and unresolved status on screen.
 
-See [`DEMO-SCRIPT.md`](DEMO-SCRIPT.md) for the timed script (2:45 target, under the 3-minute limit).
+## Attribution and limitations
 
-## Attribution
+**Powered by CoinGecko API** — pool and OHLCV data are fetched server-side from CoinGecko Onchain. Jupiter is used only for read-only route quotes.
 
-**Powered by CoinGecko API** — SolScope uses CoinGecko Onchain pool and OHLCV data. CoinGecko is the source for displayed market prices, liquidity, volume, price changes and hourly candles.
-
-## Risk and limitations
-
-SolScope is a screening and audit tool, not investment advice or an execution venue. Donchian/ATR values are computed from hourly candles; ATR is the simple average of 14 true ranges, candle gaps and API staleness can affect results. Position notional is capped at the entered equity, so actual modeled stop loss may be below the requested risk budget. Slippage is a simplified estimate, and the fee fallback is an assumption rather than a verified pool quote. `dead` and `rug` labels require a human to record an outcome. The public screen and outcome endpoints have a best-effort per-instance in-memory throttle; configure an edge/WAF limit before relying on this for a high-traffic launch. Review all inputs and risks independently.
+SolScope is a screening and audit tool, not investment advice or an execution venue. Hourly candles provide approximate 24-hour observations, not tick-exact boundary prices. CoinGecko history may be unavailable for older/delisted pools, and historical reserve snapshots may not exist; such outcomes remain unresolved. With only about 26 previously observed unique pools and very few WATCH pools, statistical power is weak. Score v1 is frozen but uncalibrated and unproven. Fees can use a disclosed 30 bps fallback; slippage is a rough constant-product illustration unsuitable for CLMM/DLMM and is not a sizing input. Manual `dead`/`rug` evidence is user-recorded, not an automated rug diagnosis.

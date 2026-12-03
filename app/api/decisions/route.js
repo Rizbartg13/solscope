@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { hasDecisionStore, readDecisionEvents } from "../../../lib/supabase.js";
+import { hasDecisionStore, readAllDecisionEvents } from "../../../lib/supabase.js";
+import { summarizeDecisions } from "../../../lib/validation.js";
 import { recordOutcome } from "../../../lib/records.js";
 import { enforceRateLimit } from "../../../lib/rate-limit.js";
 
@@ -7,12 +8,16 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  if (!hasDecisionStore()) return NextResponse.json({ configured: false, decisions: [] });
+  if (!hasDecisionStore()) return NextResponse.json({ configured: false, decisions: [], summary: summarizeDecisions([]) });
   try {
-    const decisions = await readDecisionEvents({ limit: 500 });
-    return NextResponse.json({ configured: true, decisions }, { headers: { "Cache-Control": "no-store" } });
+    const all = await readAllDecisionEvents();
+    return NextResponse.json({
+      configured: true,
+      decisions: all.slice(0, 500),
+      summary: summarizeDecisions(all),
+    }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    return NextResponse.json({ error: error.message || "Could not read the decision log." }, { status: error.status || 502 });
+    return NextResponse.json({ error: error.message || "Could not load the decision log." }, { status: error.status || 502 });
   }
 }
 

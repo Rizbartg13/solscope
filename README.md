@@ -110,6 +110,8 @@ The checked-in screenshots are real captures from 6 Dec 2026 of the current depl
 
 See [`DEMO-SCRIPT.md`](DEMO-SCRIPT.md) for the recording script. Do not narrate unavailable outcomes as validated; show each n and unresolved status.
 
+Demo video: `solscope-demo-16x9-v4.mp4` (2:43, 1280×720, H.264 + AAC) — a true-30fps screen recording of the live app (Xvfb + x11grab), result-first: it opens with the validated SOL/USDC SKIP outcome (−2.42% 24h return), then shows how the screener decides, the append-only decision log, and the validation panel; narration verbatim from [`DEMO-SCRIPT.md`](DEMO-SCRIPT.md), subtitles in a dedicated letterbox strip, animated opening and end card. No screen run was executed for the recording, so no new decision rows were written. Re-validation (Gemini 3 Flash, fresh rubric V1–V8): 8/8 PASS.
+
 ## Attribution and limitations
 
 **Powered by CoinGecko API** — pool, megafilter, reserve, and OHLCV data are fetched server-side. Jupiter is used only for read-only route quotes.

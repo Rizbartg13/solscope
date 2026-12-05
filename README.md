@@ -102,7 +102,7 @@ Built 1–15 Dec 2026 for the Long Tail hackathon.
 
 ## Images and demo
 
-The checked-in screenshots are real captures from 3 Dec 2026, before the current audit strip and validation panel; they are archival and do not show the current figures above. Consult the live app for the current panel. Refresh the two README screenshots with captures from the current deployment before submission.
+The checked-in screenshots are real captures from 6 Dec 2026 of the current deployment, showing the live audit strip (410 rows, 101 unique pools, 43 validated, 307 unresolved) and the validation panel. Consult the live app for the current panel.
 
 ![SolScope pool watchboard](docs/screenshots/pool-watchboard.png)
 

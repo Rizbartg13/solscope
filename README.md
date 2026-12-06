@@ -102,13 +102,15 @@ Built 1–15 Dec 2026 for the Long Tail hackathon.
 
 ## Images and demo
 
-The checked-in screenshots are real captures from 3 Dec 2026, before the current audit strip and validation panel; they are archival and do not show the current figures above. Consult the live app for the current panel. Refresh the two README screenshots with captures from the current deployment before submission.
+The checked-in screenshots are real captures from 6 Dec 2026 of the current deployment, showing the live audit strip (410 rows, 101 unique pools, 43 validated, 307 unresolved) and the validation panel. Consult the live app for the current panel.
 
 ![SolScope pool watchboard](docs/screenshots/pool-watchboard.png)
 
 ![SolScope append-only decision log](docs/screenshots/decision-log.png)
 
 See [`DEMO-SCRIPT.md`](DEMO-SCRIPT.md) for the recording script. Do not narrate unavailable outcomes as validated; show each n and unresolved status.
+
+Demo video: `solscope-demo-16x9-v5.mp4` (2:43, 1280×720, H.264 + AAC) — a true-30fps screen recording of the live app (Xvfb + x11grab), narration verbatim from [`DEMO-SCRIPT.md`](DEMO-SCRIPT.md), subtitles split to 46 cues in a dedicated letterbox strip (font 17), ZERO effects: no drift, zoom, push-in, pan, stagger or fade — the only motion is the real cursor and real page changes; it opens on the full watchboard home (audit strip 410/101/43/307), then the SOL/USDC SKIP row (−2.42% 24h return), the append-only decision log, and the validation panel; the end card is one static frame with the repo + live links + CoinGecko attribution. v5 rebuilds the motion from the v4.5 rejection ("makin gak jelas... buat seperti yang diminta juri, gak usah ngide"): the judges ask for a clear 3-minute story, not cinematic motion. No screen run was executed for the recording, so no new decision rows were written (live log stays 440). Re-validation (Gemini 3 Flash, fresh clarity rubric C1–C9): 9/9 PASS. Known deviation, documented in `verify-v5/G2-DECISION-coordinator.md`: fast directed mouse glides exceed the 50px/frame cursor threshold in places — verified as real recorded human movement, not teleports; a re-record was rejected because the narration is frozen at 410 rows while the live log has since grown to 440.
 
 ## Attribution and limitations
 

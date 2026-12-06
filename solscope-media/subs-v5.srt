@@ -1,0 +1,184 @@
+1
+00:00:00,000 --> 00:00:03,012
+SolScope said skip on the SOL-USDC pool.
+
+2
+00:00:03,012 --> 00:00:04,303
+Twenty-four hours later,
+
+3
+00:00:04,303 --> 00:00:07,744
+CoinGecko showed minus two point four two percent.
+
+4
+00:00:07,744 --> 00:00:12,047
+That is not a prediction. It is a receipt —
+
+5
+00:00:12,047 --> 00:00:14,628
+the median of forty-three validated outcomes.
+
+6
+00:00:14,628 --> 00:00:17,640
+This is how the receipt is made.
+
+7
+00:00:17,640 --> 00:00:22,462
+SolScope shows the score, then waits a day to check it.
+
+8
+00:00:22,462 --> 00:00:25,970
+Score version one is frozen: sixty-five percent Donchian,
+
+9
+00:00:25,970 --> 00:00:29,477
+thirty-five percent ATR. It has never been calibrated.
+
+10
+00:00:29,477 --> 00:00:32,984
+Model flags and rule exclusions are kept apart.
+
+11
+00:00:32,984 --> 00:00:37,368
+A fresh load screens nothing until a run starts —
+
+12
+00:00:37,368 --> 00:00:39,560
+and this take runs none.
+
+13
+00:00:39,560 --> 00:00:43,476
+Every screen leaves a row in an append-only log.
+
+14
+00:00:43,476 --> 00:00:47,391
+Four hundred ten rows, one hundred one unique pools.
+
+15
+00:00:47,391 --> 00:00:51,742
+Here is the SOL-USDC skip from the third of December:
+
+16
+00:00:51,742 --> 00:00:55,222
+seventy dollars forty-five cents down to sixty-eight seventy-four,
+
+17
+00:00:55,222 --> 00:00:59,138
+worst hourly drawdown minus eleven point six three percent,
+
+18
+00:00:59,138 --> 00:01:02,183
+liquidity down one point one four percent.
+
+19
+00:01:02,183 --> 00:01:04,794
+Validated — all three measures present.
+
+20
+00:01:04,794 --> 00:01:07,404
+Three hundred seven rows are unresolved,
+
+21
+00:01:07,404 --> 00:01:12,190
+and the log says exactly what is missing. Nothing is guessed.
+
+22
+00:01:12,190 --> 00:01:16,498
+The panel collapses repeated rows to one median per pool.
+
+23
+00:01:16,498 --> 00:01:17,790
+Six pools qualify.
+
+24
+00:01:17,790 --> 00:01:22,528
+Skip: minus two point four two percent, five pools. Flag model:
+
+25
+00:01:22,528 --> 00:01:26,836
+plus ten point eight four percent — one pool only,
+
+26
+00:01:26,836 --> 00:01:28,990
+and the panel says so.
+
+27
+00:01:28,990 --> 00:01:31,575
+Watch: zero pools with complete outcomes.
+
+28
+00:01:31,575 --> 00:01:36,313
+Baseline: minus two point four two percent. Small n, descriptive only,
+
+29
+00:01:36,313 --> 00:01:38,898
+not proof the score predicts anything.
+
+30
+00:01:38,898 --> 00:01:44,498
+All three weight mixes correlate near point nine zero — on six pools.
+
+31
+00:01:44,498 --> 00:01:45,790
+Description, not calibration.
+
+32
+00:01:45,790 --> 00:01:49,701
+The reserve slippage number is a rough illustration —
+
+33
+00:01:49,701 --> 00:01:53,178
+wrong for concentrated liquidity, never used for sizing.
+
+34
+00:01:53,178 --> 00:01:57,524
+A read-only Jupiter quote sits beside it for one hundred,
+
+35
+00:01:57,524 --> 00:02:02,304
+two hundred fifty, and five hundred dollars. No swap is built,
+
+36
+00:02:02,304 --> 00:02:03,608
+none is signed.
+
+37
+00:02:03,608 --> 00:02:07,954
+The README records one live comparison for this same pool:
+
+38
+00:02:07,954 --> 00:02:10,561
+one point four zero three SOL
+
+39
+00:02:10,561 --> 00:02:13,603
+quoted at eighty-nine point four three USDC,
+
+40
+00:02:13,603 --> 00:02:17,080
+about zero point three zero percent below spot.
+
+41
+00:02:17,080 --> 00:02:21,955
+Underneath, it is all CoinGecko Onchain data for the Solana network:
+
+42
+00:02:21,955 --> 00:02:24,614
+pool feed, hourly candles, reserve snapshots.
+
+43
+00:02:24,614 --> 00:02:29,046
+The audit runs daily, the log never rewrites a row,
+
+44
+00:02:29,046 --> 00:02:33,035
+and the score stays frozen until evidence says otherwise.
+
+45
+00:02:33,035 --> 00:02:37,467
+SolScope: measure the setup, show the risk, keep the record.
+
+46
+00:02:37,467 --> 00:02:39,240
+Powered by CoinGecko API.
+

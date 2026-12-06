@@ -1,0 +1,1 @@
+SolScope shows the score, then waits a day to check it. Score version one is frozen: sixty-five percent Donchian, thirty-five percent ATR. It has never been calibrated. Model flags and rule exclusions are kept apart. A fresh load screens nothing until a run starts — and this take runs none.

@@ -1,0 +1,1 @@
+Underneath, it is all CoinGecko Onchain data for the Solana network: pool feed, hourly candles, reserve snapshots. The audit runs daily, the log never rewrites a row, and the score stays frozen until evidence says otherwise. SolScope: measure the setup, show the risk, keep the record. Powered by CoinGecko API.

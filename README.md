@@ -35,7 +35,7 @@ Current panel values at that snapshot (medians are per unique pool; n counts poo
 | WATCH | 3 / 0 | n/a (n=0) | n/a (n=0) | n/a (n=0) | n/a (n=0) |
 | Eligible baseline | 48 / 6 | -2.42% (n=6) | -11.60% (n=6) | -$64,169.48 (n=6) | -3.19% (n=6) |
 
-The final two columns are the median absolute liquidity change (USD) and median relative liquidity change (%), respectively. Category pool counts overlap because the same pool can appear under different decisions on repeated screens; they are not intended to sum to the baseline count. The latest panel's validated sample is **n=6**, so these figures are an initial descriptive evaluation, not evidence of predictive skill.
+The final two columns are the median absolute liquidity change (USD) and median relative liquidity change (%), respectively. Category pool counts overlap because the same pool can appear under different decisions on repeated screens; they are not intended to sum to the baseline count. The latest panel's validated sample is **n=6**, so these figures are an initial descriptive evaluation, not evidence of predictive skill. Median of all 43 validated rows is −2.42% (same as the per-pool median over 6 eligible pools), computed with lib/validation.js from decisions.jsonl.
 
 Stored-component score/return correlations at the same snapshot were 50/50: r=0.90 (n=6 pools), frozen 65/35: r=0.90 (n=6), and 80/20: r=0.91 (n=6). The score remains Score v1 at 65/35; these tiny, selected samples are not calibration and cannot establish that one weighting predicts outcomes.
 
